@@ -1,0 +1,12 @@
+{
+  "case_id": "DEMO-001",
+  "http": {"status": 200},
+  "expected": [
+    {"sku": "DEMO-101", "title": "Canvas tote", "currency": "USD", "price": "24.90", "in_stock": true},
+    {"sku": "DEMO-102", "title": "Notebook", "currency": "USD", "price": "9.50", "in_stock": true}
+  ],
+  "observed": [
+    {"sku": "DEMO-101", "title": "Canvas tote", "currency": "USD", "price": "29.90", "in_stock": false},
+    {"sku": "DEMO-103", "title": "Pencil", "currency": "USD", "price": "2.00", "in_stock": true}
+  ]
+}
