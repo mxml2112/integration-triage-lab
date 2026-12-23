@@ -130,3 +130,11 @@ Dockerfile          Optional non-root container
 ## Next steps
 
 Potential next iterations include a paginated mock API, schema contracts, tenant-safe correlation IDs, and a separately evaluated model adapter with explicit token and cost limits. Those capabilities are not represented as already implemented.
+
+## Use of AI
+
+AI tools were used to help build this project. The program itself does not call a model.
+
+## License
+
+Released under the [MIT License](LICENSE).
