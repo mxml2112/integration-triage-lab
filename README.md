@@ -97,7 +97,9 @@ Use an HTTP observation, a pair of catalog arrays, or both. Half-supplied catalo
 
 ## Tests and deployment
 
-The tests cover HTTP response semantics, decimal equivalence, malformed input, duplicate identifiers, catalog discrepancies, and successful and rejected structured AI drafts. The GitHub Actions configuration runs unit tests and CLI smoke checks on pushes and pull requests.
+Numeric JSON prices read by the CLI are parsed as exact decimals, so `0.10000000000000001` and `0.1` are reported as different. A Python `float` passed directly to `analyze()` has already lost any digits beyond float precision; pass prices as strings or `Decimal` there.
+
+The tests cover HTTP response semantics, decimal equivalence and precision, malformed input, duplicate identifiers, catalog discrepancies, and successful and rejected structured AI drafts. The GitHub Actions configuration runs unit tests and CLI smoke checks on pushes and pull requests.
 
 Optional container usage:
 
