@@ -1,7 +1,9 @@
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
+from triage.__main__ import load
 from triage.core import analyze, handoff, validate_draft
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,6 +70,29 @@ class IntegrationTests(unittest.TestCase):
         report = analyze(fixture("rate-limit.json"))
         self.assertIn("selected_finding_ids must be an array of strings", validate_draft(report, {"case_id":"DEMO-002", "selected_finding_ids":[{}], "requires_human_review":True}))
         self.assertIn("duplicate evidence references", validate_draft(report, {"case_id":"DEMO-002", "selected_finding_ids":["F001","F001"], "requires_human_review":True}))
+
+
+class CliLoadTests(unittest.TestCase):
+    """The CLI reads JSON from disk; numeric prices must reach analyze() undamaged."""
+
+    def analyze_prices(self, expected, observed):
+        row = '{"sku":"X","title":"A","currency":"USD","price":%s,"in_stock":true}'
+        text = '{"case_id":"TEST","expected":[%s],"observed":[%s]}' % (row % expected, row % observed)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "case.json"
+            path.write_text(text, encoding="utf-8")
+            return analyze(load(str(path)))
+
+    def test_numeric_prices_beyond_float_precision_still_differ(self):
+        for expected, observed in [("0.10000000000000001", "0.1"),
+                                   ("12345678901234567.89", "12345678901234567.00")]:
+            with self.subTest(expected=expected, observed=observed):
+                report = self.analyze_prices(expected, observed)
+                self.assertEqual([f["code"] for f in report["findings"]], ["FIELD_MISMATCH"])
+
+    def test_numeric_prices_keep_decimal_equivalence(self):
+        self.assertEqual(self.analyze_prices("24.90", "24.9")["findings"], [])
+        self.assertEqual(self.analyze_prices("2", "2.00")["findings"], [])
 
 
 if __name__ == "__main__":

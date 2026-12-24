@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 from .core import analyze, handoff, markdown, validate_draft
@@ -10,7 +11,8 @@ from .core import analyze, handoff, markdown, validate_draft
 
 def load(path: str):
     with Path(path).open(encoding="utf-8") as file:
-        return json.load(file)
+        # Keep JSON numbers exact; float would merge prices that differ past ~15 digits.
+        return json.load(file, parse_float=Decimal)
 
 
 def dump(value):
